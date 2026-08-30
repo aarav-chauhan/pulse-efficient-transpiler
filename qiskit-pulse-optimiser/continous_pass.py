@@ -40,7 +40,7 @@ class ContinuousAngleOptimiser(TransformationPass):
             visited.update([cx1, node, cx2])
             
     for cx1, rotation_node, cx2, gate_type in blocks_to_replace:
-      if isinstance(rotation_node.op.params, list):
+      if isinstance(rotation_node.op.params, list) and len(rotation_node.op.params)>0:
         theta = rotation_node.op.params[0] 
       else:
         theta = rotation_node.op.params
@@ -68,7 +68,5 @@ class ContinuousAngleOptimiser(TransformationPass):
         wire_pos_map = wire_pos_map,
         cycle_check = False
       )
-      return dag
-      
-        
-      
+    return dag
+    
