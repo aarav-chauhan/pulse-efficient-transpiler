@@ -25,19 +25,19 @@ class ContinuousAngleOptimiser(TransformationPass):
       cx2 = None
         
       for pred in predecessor:
-        if pred.op.name=='cx' and qubit in pred.qargs:
+        if pred.name=='cx' and qubit in pred.qargs:
           cx1=pred
           break
       for succ in successor:
-        if succ.op.name=='cx' and qubit in succ.qargs:
+        if succ.name=='cx' and qubit in succ.qargs:
           cx2=succ
           break
       
       if cx1 and cx2:
         if cx1.qargs == cx2.qargs:
-          if cx1 not in visted and cx2 not in visted:
+          if cx1 not in visited and cx2 not in visited:
             blocks_to_replace.append((cx1, node, cx2, gate_type))
-            visited.update([cx1_node, node, cx2_node])
+            visited.update([cx1, node, cx2])
             
     for cx1, rotation_node, cx2, gate_type in blocks_to_replace:
       if isinstance(rotation_node.op.params, list):
