@@ -1,7 +1,6 @@
 from qiskit import QuantumCircuit
 from qiskit.transpiler.basepasses import TransformationPass
 from qiskit.dagcircuit import DAGCircuit
-from qiskit.converters import circuit_to_dag, dag_to_circuit
 from qiskit.circuit.library import RZXGate, HGate, SGate, SdgGate 
 
 class ContinuousAngleOptimiser(TransformationPass):
