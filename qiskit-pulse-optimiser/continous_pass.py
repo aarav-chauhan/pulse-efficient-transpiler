@@ -8,10 +8,9 @@ class ContinuousAngleOptimiser(TransformationPass):
   def __init__(self):
     super().__init__()
   
-  def run(self, quantum_circuit: QuantumCircuit):
+  def run(self, dag: DAGCircuit):
     blocks_to_replace = []
     visited = set()
-    dag= circuit_to_dag(quantum_circuit)
     for node in dag.topological_op_nodes():
       if node in visited or node.name not in ['rx', 'ry', 'rz']:
         continue
@@ -69,9 +68,7 @@ class ContinuousAngleOptimiser(TransformationPass):
         wire_pos_map = wire_pos_map,
         cycle_check = False
       )
-      
-    optimised_circuit=dag_to_circuit(dag)
-    return optimised_circuit
+      return dag
       
         
       
