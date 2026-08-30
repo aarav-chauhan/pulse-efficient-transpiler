@@ -68,4 +68,42 @@ class ContinuousAngleOptimiser(TransformationPass):
         cycle_check = False
       )
     return dag
+
+class RZZ_to_RZX(TransformationPass):
+  def __init__(self):
+    super().__init__()
     
+  def run(self, dag: DAGCircuit):
+    blocks_to_replace = []
+    visited = set()
+    for node in dag.topological_op_nodes():
+      if node in visited or node.name!='rzz':
+        continue
+        
+      blocks_to_replace.append(node)
+      visited.add(node)
+    
+    for rzz_node in blocks_to_replace:
+      if isinstance(rzz_node.op.params, list) and len(rzz_node.op.params) > 0:
+        theta = rzz_node.op.params[0]
+      else:
+        theta = rzz_node.op.params
+        
+      mini_qc = QuantumCircuit(len(rzz_node.qargs))
+      wire_pos_map = {qb: ix for ix, qb in enumerate(rzz_node.qargs)}
+      
+      control = 0
+      target = 1
+      
+      mini_qc.append(HGate(), [target])
+      mini_qc.append(RZXGate(theta), [control, target])
+      mini_qc.append(HGate(), [target])
+      
+      dag.replace_block_with_op(
+        node_block=[rzz_node],
+        op=mini_qc.to_gate(),
+        wire_pos_map=wire_pos_map,
+        cycle_check=False
+        )
+    
+    return dag
