@@ -107,3 +107,35 @@ class RZZ_to_RZX(TransformationPass):
         )
     
     return dag
+
+class CX_to_RZX(TransformationPass):
+  def __init__(self):
+    super().init()
+
+  def run(self, dag:DAGCircuit):
+    blocks_to_replace = []
+    visited = set()
+    for node in dag.topological_op_nodes():
+      if node in visited or node.name not in ['cx']:
+        continue
+      if node.name=='cx':
+        control_qubit = node.qargs[0]
+        target_qubit = node.qargs[1]
+        
+        mini_qc = QuantumCircuit(len(cx.qargs))
+        wire_pos_map = {qb: ix for ix, qb in enumerate(node.qargs)}
+        control = 0
+        target = 1
+        mini_qc.append(HGate(), [target])
+        mini_qc.append(RZGate(np.pi / 2), [control])
+        mini_qc.append(RZGate(-np.pi / 2), [target])
+        mini_qc.append(RZXGate(np.pi / 2), [control, target])
+        mini_qc.append(HGate(), [target]
+        dag.replace_block_with_op(
+          node_block = [node],
+          op = mini_qc.to_gate(),
+          wire_pos_map = wire_pos_map,
+          cycle_check = False
+        )
+      return dag
+        
