@@ -2,9 +2,9 @@ from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import CommutativeCancellation, Optimize1qGatesDecomposition
 from .continous_pass import ContinuousAngleOptimizer, RZZToRZXConverter, CXToRZXConverter
 
-_all__ = ["ContinuousAngleOptimizer", "RZZToRZXConverter", "optimize_pulse_efficient", "CXToRZXConverter"]
+__all__ = ["ContinuousAngleOptimizer", "RZZToRZXConverter", "optimize_pulse_efficient", "CXToRZXConverter"]
 
-def optimize_pulse_effecient(circuit):
+def optimize_pulse_efficient(circuit):
   pipeline = PassManager([
     CommutativeCancellation(),
     
