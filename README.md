@@ -33,7 +33,7 @@ You can compile any standard Qiskit circuit through the pulse-efficient pipeline
 
 ```python
 from qiskit.circuit import QuantumCircuit
-from pulse_efficient_transpiler import optimize_pulse_efficient
+from qiskit_pulse_optimizer import optimize_pulse_efficient
 
 # 1. Build an unoptimized target circuit
 qc = QuantumCircuit(2)
