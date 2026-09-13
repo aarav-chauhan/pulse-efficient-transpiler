@@ -137,5 +137,5 @@ class CX_to_RZX(TransformationPass):
           wire_pos_map = wire_pos_map,
           cycle_check = False
         )
-      return dag
+    return dag
         
