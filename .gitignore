@@ -216,3 +216,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Editor / IDE configuration files
+.vscode/
+.idea/
+*.swp
+
+# Local Virtual Environments
+venv/
+.venv/
+env/
+
+# Qiskit / Jupyter Notebook testing logs
+.ipynb_checkpoints/
