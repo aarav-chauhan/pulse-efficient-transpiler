@@ -1,6 +1,6 @@
 from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import CommutativeCancellation, Optimize1qGatesDecomposition
-from .continous_pass import ContinuousAngleOptimizer, RZZToRZXConverter, CXToRZXConverter
+from .continuous_pass import ContinuousAngleOptimizer, RZZToRZXConverter, CXToRZXConverter
 
 __all__ = ["ContinuousAngleOptimizer", "RZZToRZXConverter", "optimize_pulse_efficient", "CXToRZXConverter"]
 
