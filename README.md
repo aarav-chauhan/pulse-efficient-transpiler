@@ -1,4 +1,4 @@
-# continuous-angle-rotation-transpiler
+# pulse-efficient-transpiler
 
 A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonance (\(R_{ZX}\)) gates to optimize and simplify parametric quantum circuits.
 
@@ -33,7 +33,7 @@ You can compile any standard Qiskit circuit through the pulse-efficient pipeline
 
 ```python
 from qiskit.circuit import QuantumCircuit
-from continuous_angle_rotation_transpiler import optimize_pulse_efficient
+from pulse_efficient_transpiler import optimize_pulse_efficient
 
 # 1. Build an unoptimized target circuit
 qc = QuantumCircuit(2)
