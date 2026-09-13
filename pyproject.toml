@@ -30,3 +30,7 @@ test = [
 [project.urls]
 "Homepage" = "https://github.com"
 "Bug Tracker" = "https://github.com/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["qiskit_pulse_optimizer*"]
