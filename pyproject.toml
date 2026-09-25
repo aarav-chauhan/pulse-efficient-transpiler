@@ -1,36 +1,17 @@
 [build-system]
-requires = ["setuptools>=61.0.0"]
-build-backend = "setuptools.build-meta"
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
-name = "qiskit-pulse-optimizer"
+name = "qiskit_pulse_optimizer"
 version = "0.1.0"
 description = "A pulse-efficient continuous gate transpilation pass for Qiskit."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "Apache-2.0" }
-authors = [
-    { name = "Aarav Chauhan", email = "chauhan.aarav812@gmail.com" }
-]
-classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: Apache Software License",
-    "Operating System :: OS Independent",
-    "Topic :: Scientific/Engineering :: Physics",
-]
 dependencies = [
     "qiskit>=2.0.0",
+    "numpy",
 ]
 
-[project.optional-dependencies]
-test = [
-    "pytest>=7.0.0",
-]
-
-[project.urls]
-"Homepage" = "https://github.com"
-"Bug Tracker" = "https://github.com/issues"
-
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["qiskit_pulse_optimizer*"]
+[tool.setuptools]
+packages = ["qiskit_pulse_optimizer"]
