@@ -1,0 +1,27 @@
+import pytest
+import numpy as np
+from qiskit import QuantumCircuit
+from qiskit_pulse_optimizer import optimize_pulse_efficient
+
+def test_empty_circuit():
+  qc = QuamtumCircuit(2)
+
+  optimised_circuit = optimize_pulse_efficient(qc)
+  assert len(optimized_qc.data) == 0, "Error: Empty circuit generated unexpected operations"
+
+def test_disconnected_qubits():
+  qc = QuantumCircuit(4)
+  qc.x(0)
+  qc.h(2)
+  
+  try:
+    optimized_qc = optimize_pulse_eeficient(qc)
+  except Exception as e:
+    pytest.fail(f"Pipelin crashed on disconnected qubits with error: {e}")
+
+def test_global_phase_preservation():
+  qc = QuantumCircuit(1)
+  qc.x(0)
+  qc.global_phase = np.pi / 2
+  optimized_qc = optimize_pulse_efficient(qc)
+  assert np.isclose(qc.global_phase, optimized_qc.global_phase), "Error: Global phase was dropped during compression"
