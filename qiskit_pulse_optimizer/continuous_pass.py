@@ -94,9 +94,9 @@ class RZZ_to_RZX(TransformationPass):
       control = 0
       target = 1
       
-      mini_qc.append(HGate(), [target])
+      mini_qc.h(target)
       mini_qc.append(RZXGate(theta), [control, target])
-      mini_qc.append(HGate(), [target])
+      mini_qc.h(target)
       
       dag.replace_block_with_op(
         node_block=[rzz_node],
@@ -125,11 +125,11 @@ class CX_to_RZX(TransformationPass):
         wire_pos_map = {qb: ix for ix, qb in enumerate(node.qargs)}
         control = 0
         target = 1
-        mini_qc.append(HGate(), [target])
+        mini_qc.h(target)
         mini_qc.append(RZXGate(np.pi / 2), [control, target])
-        mini_qc.append(RZGate(-np.pi / 2), [control])
-        mini_qc.append(RZGate(np.pi / 2), [target])
-        mini_qc.append(HGate(), [target])
+        mini_qc.rz(-np.pi/2, control)
+        mini_qc.rz(np.pi/2, target)
+        mini_qc.h(target)
         dag.replace_block_with_op(
           node_block = [node],
           op = mini_qc.to_gate(),
