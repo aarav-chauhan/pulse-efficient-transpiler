@@ -1,7 +1,7 @@
 from qiskit import QuantumCircuit
 from qiskit.transpiler.basepasses import TransformationPass
 from qiskit.dagcircuit import DAGCircuit, DAGOpNode
-from qiskit.circuit.library import RZGate, RZXGate, HGate, SGate, SdgGate 
+from qiskit.circuit.library import RZXGate
 import numpy as np
 
 class ContinuousAngleOptimizer(TransformationPass):
@@ -50,17 +50,15 @@ class ContinuousAngleOptimizer(TransformationPass):
       control = 0
       target = 1
       if gate_type == 'rz':
-        mini_qc.append(RZXGate(-1*theta), [control, target])
+        mini_qc.h(target)
+        mini_qc.append(RZXGate(theta), [control, target])
+        mini_qc.h(target)
       elif gate_type == 'ry':
-        mini_qc.append(HGate(), [target])
+        mini_qc.sdg(target)
         mini_qc.append(RZXGate(theta), [control, target])
-        mini_qc.append(HGate(), [target])
+        mini_qc.s(target)
       elif gate_type == 'rx':
-        mini_qc.append(SdgGate(), [target])
-        mini_qc.append(HGate(), [target])
-        mini_qc.append(RZXGate(theta), [control, target])
-        mini_qc.append(HGate(), [target])
-        mini_qc.append(SGate(), [target])
+        mini_qc.rx(theta,target)
       
       dag.replace_block_with_op(
         node_block = [cx1, rotation_node, cx2],
