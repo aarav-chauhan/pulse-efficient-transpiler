@@ -4,7 +4,7 @@ from qiskit import QuantumCircuit
 from qiskit_pulse_optimizer import optimize_pulse_efficient
 
 def test_empty_circuit():
-  qc = QuamtumCircuit(2)
+  qc = QuantumCircuit(2)
 
   optimised_circuit = optimize_pulse_efficient(qc)
   assert len(optimized_qc.data) == 0, "Error: Empty circuit generated unexpected operations"
