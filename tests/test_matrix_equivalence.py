@@ -25,7 +25,7 @@ def test_parametric_rzz_cluster_equivalence():
   qc.rx(np.pi / 4, 0)
 
   initial_matrix = Operator(qc)
-  optimize_qc = optimize_pulse_efficient(qc)
+  optimized_qc = optimize_pulse_efficient(qc)
   final_matrix = Operator(optimized_qc)
   
   assert initial_matrix.equiv(final_matrix), "Fidelity Error : Parametric RZZ block logic altered."
