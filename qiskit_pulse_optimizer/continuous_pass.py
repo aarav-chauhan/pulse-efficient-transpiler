@@ -110,7 +110,7 @@ class RZZ_to_RZX(TransformationPass):
 
 class CX_to_RZX(TransformationPass):
   def __init__(self):
-    super().init()
+    super().__init__()
 
   def run(self, dag:DAGCircuit):
     blocks_to_replace = []
