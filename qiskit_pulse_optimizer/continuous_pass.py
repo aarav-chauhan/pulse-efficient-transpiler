@@ -122,7 +122,7 @@ class CX_to_RZX(TransformationPass):
         control_qubit = node.qargs[0]
         target_qubit = node.qargs[1]
         
-        mini_qc = QuantumCircuit(len(cx.qargs))
+        mini_qc = QuantumCircuit(len(node.qargs))
         wire_pos_map = {qb: ix for ix, qb in enumerate(node.qargs)}
         control = 0
         target = 1
