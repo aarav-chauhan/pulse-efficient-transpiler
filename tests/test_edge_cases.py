@@ -6,7 +6,7 @@ from qiskit_pulse_optimizer import optimize_pulse_efficient
 def test_empty_circuit():
   qc = QuantumCircuit(2)
 
-  optimised_circuit = optimize_pulse_efficient(qc)
+  optimized_circuit = optimize_pulse_efficient(qc)
   assert len(optimized_qc.data) == 0, "Error: Empty circuit generated unexpected operations"
 
 def test_disconnected_qubits():
@@ -15,9 +15,9 @@ def test_disconnected_qubits():
   qc.h(2)
   
   try:
-    optimized_qc = optimize_pulse_eeficient(qc)
+    optimized_qc = optimize_pulse_efficient(qc)
   except Exception as e:
-    pytest.fail(f"Pipelin crashed on disconnected qubits with error: {e}")
+    pytest.fail(f"Pipeline crashed on disconnected qubits with error: {e}")
 
 def test_global_phase_preservation():
   qc = QuantumCircuit(1)
