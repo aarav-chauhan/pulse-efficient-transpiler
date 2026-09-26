@@ -1,6 +1,6 @@
 from qiskit import QuantumCircuit
 from qiskit.transpiler.basepasses import TransformationPass
-from qiskit.dagcircuit import DAGCircuit
+from qiskit.dagcircuit import DAGCircuit, DAGOpNode
 from qiskit.circuit.library import RZGate, RZXGate, HGate, SGate, SdgGate 
 import numpy as np
 
@@ -18,8 +18,8 @@ class ContinuousAngleOptimizer(TransformationPass):
       qubit = node.qargs[0]
       gate_type = node.name
       
-      predecessor = list(dag.predecessors(node))
-      successor = list(dag.successors(node))
+      predecessor = list(dag.op_predecessors(node))
+      successor = list(dag.op_successors(node))
       
       cx1 = None
       cx2 = None
