@@ -34,7 +34,7 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
     opt_circuit = optimize_pulse_efficient(orig_circuit)
     opt_depth, opt_2qubit_gates = analyze_circuit_metrics(opt_circuit)
     opt_matrix = Operator(opt_circuit)
-    opt_fidelity_rate = calculate_theoretical_error_rate(opt_circuit)
+    opt_fidelity_rate = calculate_theoretical_fidelity_rate(opt_circuit)
 
     fidelity = orig_matrix.equiv(opt_matrix)
     delta_depth = orig_depth - opt_depth
