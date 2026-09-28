@@ -17,3 +17,8 @@ def load_credentials():
     
     return os.environ.get("IBM_QUANTUM_TOKEN")
 
+def analyze_circuit_metrics(quantum_circuit: QuantumCircuit):
+    qc = quantum_circuit
+    ops = qc.count_ops()
+    multi_qubit_gates = ops.get("cx", 0) + ops.get("rzx", 0)
+    return qc.depth(), multi_qubit_gates
