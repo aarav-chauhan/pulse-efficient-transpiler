@@ -17,7 +17,7 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
     for instruction in qc.data:
         gate_name = instruction.operation.name
         if gate_name == "cx":
-            fidelity_rate *= (1.0 - baseline_cnot_error)
+            fidelity_rate *= (1.0 - baseline_multi_qubit_gate_error)
         if gate_name == "rzx":
             theta = float(instruction.operation.params[0])
             fractional_duration = min(abs(theta) / (np.pi / 2), 1.0)
