@@ -50,6 +50,6 @@ def run_quantum_compiler_benchmark():
         qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
         data_QAOA = evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
 
-        rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=42)
+        rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
         data_randomCircuit = evaluate_circuit("Random Circuit", num_qubits, rand_circ)
 
