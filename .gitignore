@@ -217,7 +217,3 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# --- Custom Security Credentials & Local Secrets ---
-api_key.txt
-*api_key*
-benchmarks/.env
