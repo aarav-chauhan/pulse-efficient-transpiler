@@ -24,7 +24,7 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
             dynamic_error = baseline_multi_qubit_gate_error * fractional_duration
             fidelity_rate *= (1.0 - dynamic_error)
 
-        return fidelity_rate
+    return fidelity_rate
 
 def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircuit):
     orig_depth, orig_2qubit_gates = analyze_circuit_metrics(orig_circuit)
