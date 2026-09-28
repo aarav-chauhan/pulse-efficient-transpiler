@@ -45,11 +45,11 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
 def run_quantum_compiler_benchmark():
     for num_qubits in range(3, 6):
         qft_circ = QFT(num_qubits=num_qubits, do_swaps=False).decompose()
-        data_QFT = evaluate_circuit_instance("QFT", num_qubits, qft_circ)
+        data_QFT = evaluate_circuit("QFT", num_qubits, qft_circ)
 
         qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
-        data_QAOA = evaluate_circuit_instance("QAOA Ansatz", num_qubits, qaoa_circ)
+        data_QAOA = evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
 
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=42)
-        data_randomCircuit = evaluate_circuit_instance("Random Circuit", num_qubits, rand_circ)
+        data_randomCircuit = evaluate_circuit("Random Circuit", num_qubits, rand_circ)
 
