@@ -6,11 +6,11 @@ __all__ = ["ContinuousAngleOptimizer", "RZZ_to_RZX", "optimize_pulse_efficient",
 
 def optimize_pulse_efficient(circuit):
   pipeline = PassManager([
-    CommutativeCancellation(),
-    
-    ContinuousAngleOptimizer(),
-    RZZ_to_RZX(),
     CX_to_RZX(),
+    RZZ_to_RZX(),
+    
+    CommutativeCancellation(),
+    ContinuousAngleOptimizer(),
 
     Optimize1qGatesDecomposition()
   ])
