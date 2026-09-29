@@ -53,7 +53,7 @@ def run_quantum_transpiler_benchmark():
         qft_circ = QuantumCircuit(num_qubits)
         qft_circ.append(QFTGate(num_qubits), range(num_qubits))
         qft_circ = qft_circ.decompose()
-        evaluate_circuit_instance("QFT", num_qubits, qft_circ)
+        evaluate_circuit("QFT", num_qubits, qft_circ)
 
         qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
         evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
