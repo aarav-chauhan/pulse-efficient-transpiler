@@ -46,25 +46,29 @@ class ContinuousAngleOptimizer(TransformationPass):
       else:
         theta = rotation_node.op.params
       
-      mini_qc = QuantumCircuit(2)
-      control = 0
-      target = 1
+      qargs = cx1.qargs
+      mini_dag = DAGCicuit()
+      for qubit in qargs:
+        mini_dag.add_qubit(qubit)
+
+      control_qubit = cx1.qargs[0]
+      target_qubit = cx1.qargs[1]
+
       if gate_type == 'rz':
-        mini_qc.h(target)
-        mini_qc.append(RZXGate(theta), [control, target])
-        mini_qc.h(target)
+        mini_dag.apply_operation_back(HGate(), [target_qubit])
+        mini_dag.apply_operation_back(RZXGate(theta), [control_qubit, target_qubit])
+        mini_dag.apply_operation_back(HGate(), [target_qubit])
       elif gate_type == 'ry':
-        mini_qc.sdg(target)
-        mini_qc.append(RZXGate(theta), [control, target])
-        mini_qc.s(target)
+        mini_dag.apply_operation_back(SDGGate(), [target_qubit])
+        mini_dag.apply_operation_back(RZXGate(theta), [control_qubit, target_qubit])
+        mini_dag.apply_operation_back(SGate(), [target_qubit])
       elif gate_type == 'rx':
-        mini_qc.rx(theta,target)
+        mini_dag.apply_operation_back(RXGate(), [target_qubit])
       
-      mini_dag = circuit_to_dag(mini_qc)
       dag.substitute_node_with_dag(
         node=cx1,
         input_dag=mini_dag,
-        wires=cx1.qargs
+        wires=qargs
       )
                                             
       dag.remove_op_node(rotation_node)
@@ -92,20 +96,23 @@ class RZZ_to_RZX(TransformationPass):
       else:
         theta = rzz_node.op.params
         
-      mini_qc = QuantumCircuit(2)
+      qargs = rzz_node.qargs
+      mini_dag = DAGCircuit()
+      for qubit in qargs:
+        mini_qub.add_qubit(qubit)
       
-      control = 0
-      target = 1
+      control_qubit = cx1.qargs[0]
+      target_qubit = cx1.qargs[1]
       
-      mini_qc.h(target)
-      mini_qc.append(RZXGate(theta), [control, target])
-      mini_qc.h(target)
+      mini_dag.apply_operation_back(HGate(), [target_qubit])
+      mini_dag.apply_operation_back(RZXGate(theta), [control_qubit, target_qubit])
+      mini_dag.apply_operation_back(HGate(), [target_qubit])
 
       mini_dag = circuit_to_dag(mini_qc)
       dag.substitute_node_with_dag(
         node=rzz_node,
         input_dag=mini_dag,
-        wires=rzz_node.qargs
+        wires=qargs
       )
     
     return dag
@@ -121,20 +128,22 @@ class CX_to_RZX(TransformationPass):
       if node in visited or node.name not in ['cx']:
         continue
       if node.name=='cx':
-        control_qubit = node.qargs[0]
-        target_qubit = node.qargs[1]
-        
-        mini_qc = QuantumCircuit(2)
-        control = 0
-        target = 1
-        mini_qc.append(RZXGate(np.pi / 2), [control, target])
-        mini_qc.sdg(control)
-        mini_qc.rx(-np.pi / 2, target)
-        mini_dag = circuit_to_dag(mini_qc)
+        qargs = node.qargs
+        mini_dag = DAGCircuit()
+        for qubit in qargs:
+          mini_dag.add_qubit(qubit)
+
+        control_qubit = cx1.qargs[0]
+        target_qubit = cx1.qargs[1]
+
+        mini_dag.apply_operation_back(RZXGate(np.pi /2), [control_qubit, target_qubit])
+        mini_dag.apply_operation_back(SDGGate(), [target_qubit])
+        mini_dag.apply_operation_back(RXGate(-np.pi /2), [target_qubit])
+
         dag.substitute_node_with_dag(
           node = node,
           input_dag = mini_dag,
-          wires = node.qargs
+          wires = qargs
         )
     return dag
         
