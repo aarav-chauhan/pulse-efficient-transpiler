@@ -1,12 +1,9 @@
 import numpy as np
 from qiskit import QuantumCircuit
 import warnings
-from qiskit.quantum_info import Operator, SparsePauliOp
+from qiskit.quantum_info import Operator, SparsePauliOp, transpile
 from qiskit.circuit.library import QFT, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
-from qiskit.transpiler import PassManager
-from qiskit.transpiler.passes import BasisTranslator
-from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary as sel
 from qiskit_pulse_optimizer import optimize_pulse_efficient
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -32,14 +29,18 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
     return fidelity_rate
 
 def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircuit):
-    translation_pm = PassManager(BasisTranslator(sel, target_basis=['id', 'rz', 'sx', 'x', 'rzx']))
-    unrolled_baseline_circuit = translation_pm.run(orig_circuit)
+    unrolled_baseline_circuit = transpile(
+        orig_circuit, 
+        basis_gates=['id', 'rz', 'sx', 'x', 'rzx'], 
+        optimization_level=0
+    )
 
-    orig_depth, orig_2qubit_gates = analyze_circuit_metrics(orig_circuit)
-    orig_matrix = Operator(orig_circuit)
-    orig_fidelity_rate = calculate_theoretical_fidelity_rate(orig_circuit)
+
+    orig_depth, orig_2qubit_gates = analyze_circuit_metrics(unrolled_baseline_circuit)
+    orig_matrix = Operator(unrolled_baseline_circuit)
+    orig_fidelity_rate = calculate_theoretical_fidelity_rate(unrolled_baseline_circuit)
     
-    opt_circuit = optimize_pulse_efficient(orig_circuit)
+    opt_circuit = optimize_pulse_efficient(unrolled_baseline_circuit)
     opt_depth, opt_2qubit_gates = analyze_circuit_metrics(opt_circuit)
     opt_matrix = Operator(opt_circuit)
     opt_fidelity_rate = calculate_theoretical_fidelity_rate(opt_circuit)
