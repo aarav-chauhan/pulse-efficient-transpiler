@@ -1,7 +1,7 @@
 import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator
-from qiskit.circuit.library import QFT, QAOAAnsatz
+from qiskit.circuit.library import QFTGate, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
 from qiskit_pulse_optimizer import optimize_pulse_efficient
 
@@ -50,8 +50,10 @@ def run_quantum_transpiler_benchmark():
     print(f"| {'-'*20} | {'-'*6} | {'-'*15} | {'-'*11} | {'-'*18} | {'-'*13} |")
     
     for num_qubits in range(3, 6):
-        qft_circ = QFT(num_qubits=num_qubits, do_swaps=False).decompose()
-        evaluate_circuit("QFT", num_qubits, qft_circ)
+        qft_circ = QuantumCircuit(num_qubits)
+        qft_circ.append(QFTGate(num_qubits, do_swaps=False), range(num_qubits))
+        qft_circ = qft_circ.decompose()
+        evaluate_circuit_instance("QFT", num_qubits, qft_circ)
 
         qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
         evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
