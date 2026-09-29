@@ -37,19 +37,29 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
     opt_fidelity_rate = calculate_theoretical_fidelity_rate(opt_circuit)
 
     fidelity = orig_matrix.equiv(opt_matrix)
-    delta_depth = orig_depth - opt_depth
-    delta_2qubitgates = orig_2qubit_gates - opt_2qubit_gates
-    delta_fidelity_rate = opt_fidelity_rate - orig_fidelity_rate
-    return [className, num_qubits, fidelity, delta_depth, delta_2qubitgates, delta_fidelity_rate]
+    delta_depth = ((orig_depth - opt_depth)/orig_depth)*100
+    delta_2qubitgates = ((orig_2qubit_gates - opt_2qubit_gates)/orig_2qubit_gates)*100
+    delta_fidelity_rate = (opt_fidelity_rate - orig_fidelity_rate)*100
+    print(f"| {className} | {num_qubits} | {fidelity} | {delta_depth} | {delta_2qubitgates} | {delta_fidelity_rate} |")
 
-def run_quantum_compiler_benchmark():
+def run_quantum_transpiler_benchmark():
+    print("\n" + "="*90)
+    print("TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS")
+    print("="*90)
+    print(f"| {'Benchmark Circuit':<20} | {'Qubits':<6} | {'Baseline matrix equivalence':<15} {'Δ Depth(%)':<11} | {'Δ 2 Qubit gates(%)':<18} | {'Fidelity Gain(%)':<13} |")
+    print(f"| {'-'*20} | {'-'*6} | {'-'*15} | {'-'*11} | {'-'*18} | {'-'*13} |")
+    
     for num_qubits in range(3, 6):
         qft_circ = QFT(num_qubits=num_qubits, do_swaps=False).decompose()
-        data_QFT = evaluate_circuit("QFT", num_qubits, qft_circ)
+        evaluate_circuit("QFT", num_qubits, qft_circ)
 
         qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
-        data_QAOA = evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
+        evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
 
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
-        data_randomCircuit = evaluate_circuit("Random Circuit", num_qubits, rand_circ)
+        evaluate_circuit("Random Circuit", num_qubits, rand_circ)
+    
+    print("="*90 + "\n")
 
+if __name__ == "__main__":
+    run_quantum_transpiler_benchmark()
