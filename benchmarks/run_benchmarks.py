@@ -51,7 +51,7 @@ def run_quantum_transpiler_benchmark():
     
     for num_qubits in range(3, 6):
         qft_circ = QuantumCircuit(num_qubits)
-        qft_circ.append(QFTGate(num_qubits, do_swaps=False), range(num_qubits))
+        qft_circ.append(QFTGate(num_qubits), range(num_qubits))
         qft_circ = qft_circ.decompose()
         evaluate_circuit_instance("QFT", num_qubits, qft_circ)
 
