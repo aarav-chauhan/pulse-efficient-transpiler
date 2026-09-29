@@ -8,7 +8,6 @@ from qiskit.transpiler import PassManager
 from qiskit.transpiler.passes import BasisTranslator
 from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary as sel
 from qiskit_pulse_optimizer import optimize_pulse_efficient
-
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 def analyze_circuit_metrics(quantum_circuit: QuantumCircuit):
