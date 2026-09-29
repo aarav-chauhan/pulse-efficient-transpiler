@@ -5,7 +5,7 @@ from qiskit.circuit.library import QFT, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
 from qiskit_pulse_optimizer import optimize_pulse_efficient
 
-warnings.filterwarnings("ignore", category=DeprecationWarning)
+Warning.filterwarnings("ignore", category=DeprecationWarning)
 
 def analyze_circuit_metrics(quantum_circuit: QuantumCircuit):
     qc = quantum_circuit
