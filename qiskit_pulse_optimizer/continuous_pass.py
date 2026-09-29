@@ -46,8 +46,7 @@ class ContinuousAngleOptimizer(TransformationPass):
       else:
         theta = rotation_node.op.params
       
-      mini_qc = QuantumCircuit(len(cx1.qargs))
-      wire_pos_map = {qb: ix for ix, qb in enumerate(cx1.qargs)}
+      mini_qc = QuantumCircuit(2)
       control = 0
       target = 1
       if gate_type == 'rz':
@@ -93,8 +92,7 @@ class RZZ_to_RZX(TransformationPass):
       else:
         theta = rzz_node.op.params
         
-      mini_qc = QuantumCircuit(len(rzz_node.qargs))
-      wire_pos_map = {qb: ix for ix, qb in enumerate(rzz_node.qargs)}
+      mini_qc = QuantumCircuit(2)
       
       control = 0
       target = 1
@@ -126,8 +124,7 @@ class CX_to_RZX(TransformationPass):
         control_qubit = node.qargs[0]
         target_qubit = node.qargs[1]
         
-        mini_qc = QuantumCircuit(len(node.qargs))
-        wire_pos_map = {qb: ix for ix, qb in enumerate(node.qargs)}
+        mini_qc = QuantumCircuit(2)
         control = 0
         target = 1
         mini_qc.append(RZXGate(np.pi / 2), [control, target])
