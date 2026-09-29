@@ -1,9 +1,11 @@
 import numpy as np
 from qiskit import QuantumCircuit
-from qiskit.quantum_info import Operator
-from qiskit.circuit.library import QFTGate, QAOAAnsatz
+from qiskit.quantum_info import Operator, SparsePauliOp
+from qiskit.circuit.library import QFT, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
 from qiskit_pulse_optimizer import optimize_pulse_efficient
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 def analyze_circuit_metrics(quantum_circuit: QuantumCircuit):
     qc = quantum_circuit
@@ -50,12 +52,12 @@ def run_quantum_transpiler_benchmark():
     print(f"| {'-'*20} | {'-'*6} | {'-'*15} | {'-'*11} | {'-'*18} | {'-'*13} |")
     
     for num_qubits in range(3, 6):
-        qft_circ = QuantumCircuit(num_qubits)
-        qft_circ.append(QFTGate(num_qubits), range(num_qubits))
-        qft_circ = qft_circ.decompose()
+        qft_circ = QFT(num_qubits=num_qubits, do_swaps=False).decompose()
         evaluate_circuit("QFT", num_qubits, qft_circ)
 
-        qaoa_circ = QAOAAnsatz(cost_operator=None, reps=1, num_qubits=num_qubits).decompose()
+        pauli_strings = [f"{'I' * i}ZZ{'I' * (num_qubits - 2 - i)}" for i in range(num_qubits - 1)]
+        cost_operator = SparsePauliOp(pauli_strings)
+        qaoa_circ = QAOAAnsatz(cost_operator=cost_operator, reps=1).decompose()
         evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
 
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
