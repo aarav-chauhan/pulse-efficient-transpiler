@@ -2,6 +2,7 @@ from qiskit import QuantumCircuit
 from qiskit.transpiler.basepasses import TransformationPass
 from qiskit.dagcircuit import DAGCircuit, DAGOpNode
 from qiskit.circuit.library import RZXGate
+from qiskit.converters import circuit_to_dag
 import numpy as np
 
 class ContinuousAngleOptimizer(TransformationPass):
@@ -60,12 +61,16 @@ class ContinuousAngleOptimizer(TransformationPass):
       elif gate_type == 'rx':
         mini_qc.rx(theta,target)
       
-      dag.replace_block_with_op(
-        node_block = [cx1, rotation_node, cx2],
-        op = mini_qc.to_gate(),
-        wire_pos_map = wire_pos_map,
-        cycle_check = False
+      mini_dag = circuit_to_dag(mini_qc)
+      dag.substitute_node_with_dag(
+        node=rotation_node,
+        input_dag=mini_dag,
+        wires=cx1.qargs
       )
+                                            
+      dag.remove_op_node(cx1)
+      dag.remove_op_node(cx2)
+
     return dag
 
 class RZZ_to_RZX(TransformationPass):
@@ -97,13 +102,13 @@ class RZZ_to_RZX(TransformationPass):
       mini_qc.h(target)
       mini_qc.append(RZXGate(theta), [control, target])
       mini_qc.h(target)
-      
-      dag.replace_block_with_op(
-        node_block=[rzz_node],
-        op=mini_qc.to_gate(),
-        wire_pos_map=wire_pos_map,
-        cycle_check=False
-        )
+
+      mini_dag = circuit_to_dag(mini_qc)
+      dag.substitute_node_with_dag(
+        node=rzz_node,
+        input_dag=mini_dag,
+        wires=rzz_node.qargs
+      )
     
     return dag
 
@@ -128,11 +133,11 @@ class CX_to_RZX(TransformationPass):
         mini_qc.append(RZXGate(np.pi / 2), [control, target])
         mini_qc.sdg(control)
         mini_qc.rx(-np.pi / 2, target)
-        dag.replace_block_with_op(
-          node_block = [node],
-          op = mini_qc.to_gate(),
-          wire_pos_map = wire_pos_map,
-          cycle_check = False
+        mini_dag = circuit_to_dag(mini_qc)
+        dag.substitute_node_with_dag(
+          node = node,
+          input_dag = mini_dag,
+          wires = node.qargs
         )
     return dag
         
