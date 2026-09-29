@@ -58,7 +58,9 @@ def run_quantum_transpiler_benchmark():
 
         pauli_strings = [f"{'I' * i}ZZ{'I' * (num_qubits - 2 - i)}" for i in range(num_qubits - 1)]
         cost_operator = SparsePauliOp(pauli_strings)
-        qaoa_circ = QAOAAnsatz(cost_operator=cost_operator, reps=1).decompose()
+        qaoa_param_circ = QAOAAnsatz(cost_operator=cost_operator, reps=1).decompose()
+        param_dict = {param: np.pi / 3 for param in qaoa_param_circ.parameters}
+        qaoa_circ = qaoa_param_circ.assign_parameters(param_dict)
         evaluate_circuit("QAOA Ansatz", num_qubits, qaoa_circ)
 
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
