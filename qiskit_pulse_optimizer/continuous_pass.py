@@ -47,9 +47,9 @@ class ContinuousAngleOptimizer(TransformationPass):
         theta = rotation_node.op.params
       
       qargs = cx1.qargs
-      mini_dag = DAGCicuit()
+      mini_dag = DAGCircuit()
       for qubit in qargs:
-        mini_dag.add_qubit(qubit)
+        mini_dag.add_qubits(qubit)
 
       control_qubit = cx1.qargs[0]
       target_qubit = cx1.qargs[1]
@@ -99,7 +99,7 @@ class RZZ_to_RZX(TransformationPass):
       qargs = rzz_node.qargs
       mini_dag = DAGCircuit()
       for qubit in qargs:
-        mini_qub.add_qubit(qubit)
+        mini_dag.add_qubits(qubit)
       
       control_qubit = cx1.qargs[0]
       target_qubit = cx1.qargs[1]
@@ -131,7 +131,7 @@ class CX_to_RZX(TransformationPass):
         qargs = node.qargs
         mini_dag = DAGCircuit()
         for qubit in qargs:
-          mini_dag.add_qubit(qubit)
+          mini_dag.add_qubits(qubit)
 
         control_qubit = cx1.qargs[0]
         target_qubit = cx1.qargs[1]
