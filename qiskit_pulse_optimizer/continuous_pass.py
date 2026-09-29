@@ -48,8 +48,8 @@ class ContinuousAngleOptimizer(TransformationPass):
       
       mini_qc = QuantumCircuit(len(cx1.qargs))
       wire_pos_map = {qb: ix for ix, qb in enumerate(cx1.qargs)}
-      control = 0
-      target = 1
+      control = cx1.qargs[0]
+      target = cx1.qargs[1]
       if gate_type == 'rz':
         mini_qc.h(target)
         mini_qc.append(RZXGate(theta), [control, target])
@@ -63,12 +63,12 @@ class ContinuousAngleOptimizer(TransformationPass):
       
       mini_dag = circuit_to_dag(mini_qc)
       dag.substitute_node_with_dag(
-        node=rotation_node,
+        node=cx1,
         input_dag=mini_dag,
         wires=cx1.qargs
       )
                                             
-      dag.remove_op_node(cx1)
+      dag.remove_op_node(rotation_node)
       dag.remove_op_node(cx2)
 
     return dag
@@ -96,8 +96,8 @@ class RZZ_to_RZX(TransformationPass):
       mini_qc = QuantumCircuit(len(rzz_node.qargs))
       wire_pos_map = {qb: ix for ix, qb in enumerate(rzz_node.qargs)}
       
-      control = 0
-      target = 1
+      control = rzz_node.qargs[0]
+      target = rzz_node.qargs[1]
       
       mini_qc.h(target)
       mini_qc.append(RZXGate(theta), [control, target])
@@ -128,8 +128,8 @@ class CX_to_RZX(TransformationPass):
         
         mini_qc = QuantumCircuit(len(node.qargs))
         wire_pos_map = {qb: ix for ix, qb in enumerate(node.qargs)}
-        control = 0
-        target = 1
+        control = node.qargs[0]
+        target = node.qargs[1]
         mini_qc.append(RZXGate(np.pi / 2), [control, target])
         mini_qc.sdg(control)
         mini_qc.rx(-np.pi / 2, target)
