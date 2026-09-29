@@ -4,6 +4,9 @@ import warnings
 from qiskit.quantum_info import Operator, SparsePauliOp
 from qiskit.circuit.library import QFT, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
+from qiskit.transpiler import PassManager
+from qiskit.transpiler.passes import BasisTranslator
+from qiskit.circuit.equivalence_library import SessionEquivalenceLibrary as sel
 from qiskit_pulse_optimizer import optimize_pulse_efficient
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -30,6 +33,9 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
     return fidelity_rate
 
 def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircuit):
+    translation_pm = PassManager(BasisTranslator(sel, target_basis=['id', 'rz', 'sx', 'x', 'rzx']))
+    unrolled_baseline_circuit = translation_pm.run(orig_circuit)
+
     orig_depth, orig_2qubit_gates = analyze_circuit_metrics(orig_circuit)
     orig_matrix = Operator(orig_circuit)
     orig_fidelity_rate = calculate_theoretical_fidelity_rate(orig_circuit)
