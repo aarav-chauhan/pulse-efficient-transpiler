@@ -1,5 +1,5 @@
 import numpy as np
-from qiskit import QuantumCircuit, tranpile
+from qiskit import QuantumCircuit, transpile
 import warnings
 from qiskit.quantum_info import Operator, SparsePauliOp
 from qiskit.circuit.library import QFT, QAOAAnsatz
