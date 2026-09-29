@@ -1,7 +1,7 @@
 import numpy as np
-from qiskit import QuantumCircuit
+from qiskit import QuantumCircuit, tranpile
 import warnings
-from qiskit.quantum_info import Operator, SparsePauliOp, transpile
+from qiskit.quantum_info import Operator, SparsePauliOp
 from qiskit.circuit.library import QFT, QAOAAnsatz
 from qiskit.circuit.random import random_circuit
 from qiskit_pulse_optimizer import optimize_pulse_efficient
