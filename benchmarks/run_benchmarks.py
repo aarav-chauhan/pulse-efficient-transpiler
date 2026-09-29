@@ -37,8 +37,8 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
     opt_fidelity_rate = calculate_theoretical_fidelity_rate(opt_circuit)
 
     fidelity = orig_matrix.equiv(opt_matrix)
-    delta_depth = ((orig_depth - opt_depth)/orig_depth)*100
-    delta_2qubitgates = ((orig_2qubit_gates - opt_2qubit_gates)/orig_2qubit_gates)*100
+    delta_depth = ((orig_depth - opt_depth)/orig_depth)*100 if orig_depth != 0 else 0
+    delta_2qubitgates = ((orig_2qubit_gates - opt_2qubit_gates)/orig_2qubit_gates)*100 if orig_2qubit_gates != 0 else 0
     delta_fidelity_rate = (opt_fidelity_rate - orig_fidelity_rate)*100
     print(f"| {className} | {num_qubits} | {fidelity} | {delta_depth} | {delta_2qubitgates} | {delta_fidelity_rate} |")
 
