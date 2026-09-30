@@ -34,7 +34,12 @@ class ContinuousAngleOptimizer(TransformationPass):
           
       predecessor = list(dag.op_predecessors(node))
       successor = list(dag.op_successors(node))
-          
+      
+      # DIAGNOSTIC PRINT: Inspect what the compiler actually sees
+      print(f"Found rotation node: {gate_type} on qubit {qubit}")
+      print(f"  -> Predecessors: {[p.name for p in predecessor]}")
+      print(f"  -> Successors: {[s.name for s in successor]}")    
+      
       cx1 = None
       cx2 = None
             
@@ -142,7 +147,7 @@ class CX_to_RZX(TransformationPass):
       new_dag.add_creg(creg)
     
     new_dag.global_phase = dag.global_phase
-    
+
     qubit_map = {old_q: new_q for old_q, new_q in zip(dag.qubits, new_dag.qubits)}
     clbit_map = {old_c: new_c for old_c, new_c in zip(dag.clbits, new_dag.clbits)}
 
