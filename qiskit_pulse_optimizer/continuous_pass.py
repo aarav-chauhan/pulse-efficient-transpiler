@@ -137,6 +137,9 @@ class CX_to_RZX(TransformationPass):
     for creg in dag.cregs.values(): 
       new_dag.add_creg(creg)
     
+    qubit_map = {old_q: new_q for old_q, new_q in zip(dag.qubits, new_dag.qubits)}
+    clbit_map = {old_c: new_c for old_c, new_c in zip(dag.clbits, new_dag.clbits)}
+
     for node in dag.topological_op_nodes():
       new_qargs = [qubit_map[q] for q in node.qargs]
       new_cargs = [clbit_map[c] for c in node.cargs]
