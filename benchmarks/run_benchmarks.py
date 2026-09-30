@@ -29,6 +29,8 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
             fidelity_rate *= (1.0 - dynamic_error)
         else:
             fidelity_rate *= (1.0 - single_qubit_error)
+    depth_penalty_per_layer = 0.001 
+    fidelity_rate *= (1.0 - depth_penalty_per_layer) ** qc.depth()
     return fidelity_rate
 
 def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircuit):
