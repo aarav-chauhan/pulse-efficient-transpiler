@@ -33,12 +33,7 @@ class ContinuousAngleOptimizer(TransformationPass):
       gate_type = node.name
           
       predecessor = list(dag.op_predecessors(node))
-      successor = list(dag.op_successors(node))
-      
-      # DIAGNOSTIC PRINT: Inspect what the compiler actually sees
-      print(f"Found rotation node: {gate_type} on qubit {qubit}")
-      print(f"  -> Predecessors: {[p.name for p in predecessor]}")
-      print(f"  -> Successors: {[s.name for s in successor]}")    
+      successor = list(dag.op_successors(node))  
       
       cx1 = None
       cx2 = None
@@ -81,16 +76,18 @@ class ContinuousAngleOptimizer(TransformationPass):
               new_dag.apply_operation_back(RZXGate(theta), [control_q, target_q])
               new_dag.apply_operation_back(SGate(), [target_q])
             else:
-              new_dag.apply_operation_back(CXGate(), [control_q, target_q])
-              new_dag.apply_operation_back(RYGate(theta), [control_q])
-              new_dag.apply_operation_back(CXGate(), [control_q, target_q])
+              new_dag.apply_operation_back(SdgGate(), [control_q])
+              new_dag.apply_operation_back(HGate(), [control_q])
+              new_dag.apply_operation_back(RZXGate(theta), [control_q, target_q])
+              new_dag.apply_operation_back(HGate(), [control_q])
+              new_dag.apply_operation_back(SGate(), [control_q])
           elif gate_type == "rx":
             if not is_on_control_qubit:
               new_dag.apply_operation_back(RXGate(theta), [target_q])
             else:
-              new_dag.apply_operation_back(CXGate(), [control_q, target_q])
-              new_dag.apply_operation_back(RXGate(theta), [control_q])
-              new_dag.apply_operation_back(CXGate(), [control_q, target_q])
+              new_dag.apply_operation_back(HGate(), [control_q])
+              new_dag.apply_operation_back(RZXGate(theta), [control_q, target_q])
+              new_dag.apply_operation_back(CXGate(), [control_q])
         
         continue
 
