@@ -1,0 +1,34 @@
+name: Generate Publication Plots
+
+on:
+  workflow_dispatch: 
+
+jobs:
+  build-plots:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Set up Python 3.10
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+        cache: 'pip'
+
+    - name: Install Plotting Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install matplotlib numpy
+
+    - name: Generate Publication Charts
+      run: |
+        mkdir -p paper
+        python benchmarks/plot_results.py
+
+    - name: Upload Graph Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: paper-depth-reduction-chart
+        path: paper/depth_reduction.png
+        retention-days: 7
