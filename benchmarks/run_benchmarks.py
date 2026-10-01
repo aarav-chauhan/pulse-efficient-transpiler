@@ -27,6 +27,8 @@ def calculate_theoretical_fidelity_rate(quantum_circuit: QuantumCircuit, baselin
             fractional_duration = min(abs(theta) / (np.pi / 2), 1.0)
             dynamic_error = baseline_multi_qubit_gate_error * fractional_duration
             fidelity_rate *= (1.0 - dynamic_error)
+        elif gate_name in ['measure', 'barrier', 'reset', 'delay']:
+            continue
         else:
             fidelity_rate *= (1.0 - single_qubit_error)
     depth_penalty_per_layer = 0.001 
@@ -50,16 +52,20 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
     opt_matrix = Operator(opt_circuit)
     opt_fidelity_rate = calculate_theoretical_fidelity_rate(opt_circuit)
 
-    fidelity = orig_matrix.equiv(opt_matrix)
-    delta_depth = ((orig_depth - opt_depth)/orig_depth)*100 if orig_depth != 0 else 0
+    delta_depth = {((orig_depth - opt_depth)/orig_depth)*100 if orig_depth != 0 else 0
     delta_2qubitgates = ((orig_2qubit_gates - opt_2qubit_gates)/orig_2qubit_gates)*100 if orig_2qubit_gates != 0 else 0
     delta_fidelity_rate = (opt_fidelity_rate - orig_fidelity_rate)*100
-    print(f"| {className} | {num_qubits} | {fidelity} | {delta_depth} | {delta_2qubitgates} | {delta_fidelity_rate} |")
+
+    fidelity = str(orig_matrix.equiv(opt_matrix))
+    delta_depth_str = f"{delta_depth:.3f}%"
+    delta_2qubitgates_str = f"{delta_2qubitgates:.3f}%"
+    delta_fidelity_rate_str = f"{delta_fidelity_rate:.3f}%"
+    print(f"| {className:<20} | {num_qubits:<6} | {fidelity:<15} | {delta_depth_str:>11} | {delta_2qubitgates_str:>18} | {delta_fidelity_rate_str:>13} |")
 
 def run_quantum_transpiler_benchmark():
-    print("\n" + "="*90)
-    print("TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS")
-    print("="*90)
+    print("\n" + "="*102)
+    print("TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS".center(102, '-'))
+    print("="*102)
     print(f"| {'Benchmark Circuit':<20} | {'Qubits':<6} | {'Baseline matrix equivalence':<15} {'Δ Depth(%)':<11} | {'Δ 2 Qubit gates(%)':<18} | {'Fidelity Gain(%)':<13} |")
     print(f"| {'-'*20} | {'-'*6} | {'-'*15} | {'-'*11} | {'-'*18} | {'-'*13} |")
     
@@ -77,7 +83,7 @@ def run_quantum_transpiler_benchmark():
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
         evaluate_circuit("Random Circuit", num_qubits, rand_circ)
     
-    print("="*90 + "\n")
+    print("="*102 + "\n")
 
 if __name__ == "__main__":
     run_quantum_transpiler_benchmark()
