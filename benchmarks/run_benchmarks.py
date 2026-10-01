@@ -60,14 +60,14 @@ def evaluate_circuit(className: str, num_qubits: int, orig_circuit: QuantumCircu
     delta_depth_str = f"{delta_depth:.3f}%"
     delta_2qubitgates_str = f"{delta_2qubitgates:.3f}%"
     delta_fidelity_rate_str = f"{delta_fidelity_rate:.3f}%"
-    print(f"| {className:<20} | {num_qubits:<6} | {fidelity:<15} | {delta_depth_str:>11} | {delta_2qubitgates_str:>18} | {delta_fidelity_rate_str:>13} |")
+    print(f"| {className:<20} | {num_qubits:<6} | {fidelity:<27} | {delta_depth_str:>11} | {delta_2qubitgates_str:>18} | {delta_fidelity_rate_str:>13} |")
 
 def run_quantum_transpiler_benchmark():
-    print("\n" + "="*102)
-    print("TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS".center(102, '-'))
-    print("="*102)
-    print(f"| {'Benchmark Circuit':<20} | {'Qubits':<6} | {'Baseline matrix equivalence':<15} {'Δ Depth(%)':<11} | {'Δ 2 Qubit gates(%)':<18} | {'Fidelity Gain(%)':<13} |")
-    print(f"| {'-'*20} | {'-'*6} | {'-'*15} | {'-'*11} | {'-'*18} | {'-'*13} |")
+    print("\n" + "="*114)
+    print("TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS".center(114, '-'))
+    print("="*114)
+    print(f"| {'Benchmark Circuit':<20} | {'Qubits':<6} | {'Baseline matrix equivalence':<27} | {'Δ Depth(%)':<11} | {'Δ 2 Qubit gates(%)':<18} | {'Fidelity Gain(%)':<13} |")
+    print(f"| {'-'*20} | {'-'*6} | {'-'*27} | {'-'*11} | {'-'*18} | {'-'*13} |")
     
     for num_qubits in range(3, 6):
         qft_circ = QFT(num_qubits=num_qubits, do_swaps=False).decompose()
@@ -83,7 +83,7 @@ def run_quantum_transpiler_benchmark():
         rand_circ = random_circuit(num_qubits=num_qubits, depth=3, max_operands=2, seed=2026)
         evaluate_circuit("Random Circuit", num_qubits, rand_circ)
     
-    print("="*102 + "\n")
+    print("="*114 + "\n")
 
 if __name__ == "__main__":
     run_quantum_transpiler_benchmark()
