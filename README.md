@@ -14,7 +14,7 @@ A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonan
 
 The transpiler pipeline was benchmarked against standard quantum algorithms at varying qubit scales. Hardware-aware fidelity metrics incorporate a compound environmental idle decay model (\(0.1\%\) dephasing/relaxation error per depth layer) alongside dynamic, angle-scaled cross-resonance pulse errors.
 
-### TABLE I: TRANSPILER PASS PROFILE & HARDWARE-AWARE FIDELITY METRICS
+** TABLE I: TRANSPILER PASS PROFILE & HARDWARE-AWARE FIDELITY METRICS
 ==================================================================================================================
 -----------------TABLE I: TRANSPILER PASS ARCHITECTURAL PROFILE & HARDWARE-AWARE FIDELITY METRICS-----------------
 ==================================================================================================================
