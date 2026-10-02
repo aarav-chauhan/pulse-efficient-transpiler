@@ -2,7 +2,7 @@
 
 A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonance (\(R_{ZX}\)) gates to optimize and simplify parametric quantum circuits.
 
-## 🚀 Key Features
+## Key Features
 
 * **Continuous Angle Optimization:** Automatically scans and simplifies clusters of continuous parametric rotations.
 * **Ising Block Swaps:** Recursively detects heavy multi-qubit \(R_{ZZ}\) blocks and converts them into pulse-efficient structures.
@@ -10,7 +10,7 @@ A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonan
 * **Cooperative Pipeline Execution:** Operates as a Level 2/3 hybrid transpilation matrix, feeding multi-qubit structural transformations directly into Qiskit's core single-qubit compression engine (`Optimize1qGatesDecomposition`) to wipe out residue single-qubit gates.
 
 ---
-## 📊 Architectural Profile & Performance
+## Architectural Profile & Performance
 
 The transpiler pipeline was benchmarked against standard quantum algorithms at varying qubit scales. Hardware-aware fidelity metrics incorporate a compound environmental idle decay model (\(0.1\%\) dephasing/relaxation error per depth layer) alongside dynamic, angle-scaled cross-resonance pulse errors.
 
@@ -31,7 +31,7 @@ The transpiler pipeline was benchmarked against standard quantum algorithms at v
 | Random Circuit       | 5      | True                        |     76.087% |             0.000% |        3.868% |
 ==================================================================================================================
 ```
-### 🔍 Key Architectural Insights & Performance Analysis
+### Key Architectural Insights & Performance Analysis
 
 1. **Topological Gate Conservation (\(\Delta\) 2-Qubit Gates = 0.00%)**
    * **The Insight:** For the benchmark suites evaluated above (QFT, QAOA, and Random Circuits), the two-qubit gate count variation remains perfectly flat. 
@@ -47,7 +47,7 @@ The transpiler pipeline was benchmarked against standard quantum algorithms at v
    * **The Mechanism:** Quantum states suffer from environmental idle decay (relaxation \(T_1\) and dephasing \(T_2\)) the longer they run. By reducing execution depth by over 70%, the compiler fundamentally limits the duration that idle qubits are vulnerable to the surrounding thermal environment, providing massive passive protection against decoherence.
 
 ---
-## ⚙️ Installation
+## Installation
 
 To install this package locally in editable development mode, clone the repository, navigate to the root directory, and run:
 
@@ -63,7 +63,7 @@ pip install -e ".[test]"
 
 ---
 
-## 💻 Quick Start
+## Quick Start
 
 You can compile any standard Qiskit circuit through the pulse-efficient pipeline with a single function call:
 
@@ -84,7 +84,7 @@ print(optimized_qc)
 
 ---
 
-## 🧪 Running Tests
+## Running Tests
 
 To verify that all custom transpilation passes match the structural requirements and handle DAG graph mutations without breaking, run the test suite using `pytest`:
 
