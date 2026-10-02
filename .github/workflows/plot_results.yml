@@ -29,6 +29,6 @@ jobs:
     - name: Upload Graph Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: paper-depth-reduction-chart
-        path: paper/depth_reduction.png
+        name: paper-transpiler-metrics-chart
+        path: academic_paper/transpiler_metrics_plot.png
         retention-days: 7
