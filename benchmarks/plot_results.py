@@ -18,9 +18,9 @@ def generate_publication_chart():
     
     colors = ['#003366', '#336699', '#6699CC']
 
-    ax1.bar(x - width, DEPTH_3Q, width, label='3 Qubits', color=colors[0])
-    ax1.bar(x,         DEPTH_4Q, width, label='4 Qubits', color=colors[1])
-    ax1.bar(x + width, DEPTH_5Q, width, label='5 Qubits', color=colors[2])
+    ax1.bar(x - width, DEPTH_REDUCTION_3Q, width, label='3 Qubits', color=colors[0])
+    ax1.bar(x,         DEPTH_REDUCTION_4Q, width, label='4 Qubits', color=colors[1])
+    ax1.bar(x + width, DEPTH_REDUCTION_5Q, width, label='5 Qubits', color=colors[2])
 
     ax1.set_ylabel('Circuit Depth Reduction (%)', fontsize=10, fontweight='bold')
     ax1.set_title('(a) Transpiler Depth Contraction', fontsize=11, fontweight='bold', pad=10)
