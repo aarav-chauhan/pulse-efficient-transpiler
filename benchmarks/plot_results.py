@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import numpy as np
+from pathlib import Path
 
 CIRCUITS = ['QFT', 'QAOA Ansatz', 'Random Circuit']
 DEPTH_REDUCTION_3Q = [71.429, 73.684, 75.926]
@@ -43,7 +44,7 @@ def generate_publication_chart():
     ax2.legend(frameon=True, facecolor='white', edgecolor='none', loc='upper left')
 
     plt.tight_layout()
-    output_path = 'academic_paper/transpiler_metrics_plot.png'
+    output_path = Path(__file__).resolve().parent.parent/'academic_paper/transpiler_metrics_plot.png'
     plt.savefig(output_path)
     print(f"Two-panel chart generated cleanly at: {output_path}")
 
