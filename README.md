@@ -1,6 +1,6 @@
 # pulse-efficient-transpiler
 
-A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonance (\(R_{ZX}\)) gates to optimize and simplify parametric quantum circuits.
+A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonance (R<sub>ZX</sub>) gates to optimize and simplify parametric quantum circuits.
 
 ## Key Features
 
