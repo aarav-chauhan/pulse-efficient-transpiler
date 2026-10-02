@@ -5,14 +5,14 @@ A custom Qiskit transpiler extension that utilizes hardware-native Cross-Resonan
 ## Key Features
 
 * **Continuous Angle Optimization:** Automatically scans and simplifies clusters of continuous parametric rotations.
-* **Ising Block Swaps:** Recursively detects heavy multi-qubit \(R_{ZZ}\) blocks and converts them into pulse-efficient structures.
-* **CX-to-RZX Resynthesis:** Surgically translates standard \(CX\) (CNOT) gates into a primitive cross-resonance template using index-mapped block replacement (`replace_block_with_op`).
-* **Cooperative Pipeline Execution:** Operates as a Level 2/3 hybrid transpilation matrix, feeding multi-qubit structural transformations directly into Qiskit's core single-qubit compression engine (`Optimize1qGatesDecomposition`) to wipe out residue single-qubit gates.
+* **Ising Block Swaps:** Recursively detects heavy multi-qubit (R<sub>ZZ</sub>) blocks and converts them into pulse-efficient structures.
+* **CX-to-RZX Resynthesis:** Resynthesizes standard (CX) gates into a primitive cross-resonance template using index-mapped block replacement (`apply_operation_back`).
+* **Cooperative Pipeline Execution:** Operates as a transpilation matrix, feeding multi-qubit structural transformations directly into Qiskit's core single-qubit compression engine (`Optimize1qGatesDecomposition`) to wipe out residue single-qubit gates.
 
 ---
 ## Architectural Profile & Performance
 
-The transpiler pipeline was benchmarked against standard quantum algorithms at varying qubit scales. Hardware-aware fidelity metrics incorporate a compound environmental idle decay model (\(0.1\%\) dephasing/relaxation error per depth layer) alongside dynamic, angle-scaled cross-resonance pulse errors.
+The transpiler pipeline was benchmarked against standard quantum algorithms at varying qubit scales. Hardware-aware fidelity metrics incorporate a compound environmental idle decay model (0.1% dephasing/relaxation error per depth layer) alongside dynamic, angle-scaled cross-resonance pulse errors.
 
 ```
 ==================================================================================================================
@@ -33,14 +33,14 @@ The transpiler pipeline was benchmarked against standard quantum algorithms at v
 ```
 ### Key Architectural Insights & Performance Analysis
 
-1. **Topological Gate Conservation (\(\Delta\) 2-Qubit Gates = 0.00%)**
+1. **Topological Gate Conservation (\Delta 2-Qubit Gates = 0.00%)**
    * **The Insight:** For the benchmark suites evaluated above (QFT, QAOA, and Random Circuits), the two-qubit gate count variation remains perfectly flat. 
-   * **The Mechanism:** This demonstrates that the transpiler pass guarantees strict 1:1 gate conservation when translating standard isolated CNOT blocks into continuous-angle Cross-Resonance (\(R_{ZX}\)) primitives without breaking matrix equivalence.
-   * **Note on Architectural Limits:** While \(\Delta\) is flat here, the pass is capable of yielding a *negative* (non-zero) \(\Delta\) 2-Qubit gate count in structures containing target-padded CNOT-rotation-CNOT sandwiches (\(CX \rightarrow R_Z(\text{target}) \rightarrow CX\)). The compiler can natively collapse these entire sandwich topologies into a single, continuous-angle \(R_{ZX}(\theta)\) primitive, surgically eliminating redundant multi-qubit physical interactions.
+   * **The Mechanism:** This demonstrates that the transpiler pass guarantees strict 1:1 gate conservation when translating standard isolated CNOT blocks into continuous-angle Cross-Resonance (R<sub>ZX</sub>) primitives without breaking matrix equivalence.
+   * **Note on Architectural Limits:** While \Delta is flat here, the pass is capable of yielding a non-zero \Delta 2-qubit gate count in structures containing target-padded CNOT-rotation-CNOT sandwiches+. The compiler can natively collapse these entire sandwich topologies into a single, continuous-angle \(R_{ZX}(\theta)\) primitive, surgically eliminating redundant multi-qubit physical interactions.
 
 2. **Aggressive Depth Reduction Across All Scales (~66% to 76%)**
    * **The Insight:** Circuit depth shrinks drastically regardless of whether the algorithm is structured (QFT), variational (QAOA), or unstructured (Random Circuits).
-   * **The Mechanism:** This scaling is driven by our continuous-angle compaction and direction-aware block-swapping logic. By aggressively packing single-qubit residues into hardware-native Virtual-\(Z\) phase shifts (which carry zero physical execution duration and zero noise), the compiler collapses the active execution timeline.
+   * **The Mechanism:** This scaling is driven by our continuous-angle compaction and direction-aware block-swapping logic. By packing single-qubit residues into hardware-native Virtual-\(Z\) phase shifts (which carry zero physical execution duration and zero noise), the compiler collapses the active execution timeline.
 
 3. **Coherence Coefficient Protection & Fidelity Gains (Up to +4.30%)**
    * **The Insight:** Compressing the physical schedule yields absolute theoretical fidelity improvements that scale with qubit depth, maxing out at a **+4.30% absolute gain** for 3-qubit random circuits and **+3.78%** for 5-qubit QFT.
