@@ -33,10 +33,10 @@ The transpiler pipeline was benchmarked against standard quantum algorithms at v
 ```
 ### Key Architectural Insights & Performance Analysis
 
-1. **Topological Gate Conservation (\Delta 2-Qubit Gates = 0.00%)**
+1. **Topological Gate Conservation (Delta 2-Qubit Gates = 0.00%)**
    * **The Insight:** For the benchmark suites evaluated above (QFT, QAOA, and Random Circuits), the two-qubit gate count variation remains perfectly flat. 
    * **The Mechanism:** This demonstrates that the transpiler pass guarantees strict 1:1 gate conservation when translating standard isolated CNOT blocks into continuous-angle Cross-Resonance (R<sub>ZX</sub>) primitives without breaking matrix equivalence.
-   * **Note on Architectural Limits:** While \Delta is flat here, the pass is capable of yielding a non-zero \Delta 2-qubit gate count in structures containing target-padded CNOT-rotation-CNOT sandwiches+. The compiler can natively collapse these entire sandwich topologies into a single, continuous-angle \(R_{ZX}(\theta)\) primitive, surgically eliminating redundant multi-qubit physical interactions.
+   * **Note on Architectural Limits:** While Delta is flat here, the pass is capable of yielding a non-zero Delta 2-qubit gate count in structures containing target-padded CNOT-rotation-CNOT sandwiches+. The compiler can natively collapse these entire sandwich topologies into a single, continuous-angle \(R_{ZX}(\theta)\) primitive, surgically eliminating redundant multi-qubit physical interactions.
 
 2. **Aggressive Depth Reduction Across All Scales (~66% to 76%)**
    * **The Insight:** Circuit depth shrinks drastically regardless of whether the algorithm is structured (QFT), variational (QAOA), or unstructured (Random Circuits).
