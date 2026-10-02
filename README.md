@@ -44,7 +44,7 @@ The transpiler pipeline was benchmarked against standard quantum algorithms at v
 
 3. **Coherence Coefficient Protection & Fidelity Gains (Up to +4.30%)**
    * **The Insight:** Compressing the physical schedule yields absolute theoretical fidelity improvements that scale with qubit depth, maxing out at a **+4.30% absolute gain** for 3-qubit random circuits and **+3.78%** for 5-qubit QFT.
-   * **The Mechanism:** Quantum states suffer from environmental idle decay (relaxation \(T_1\) and dephasing \(T_2\)) the longer they run. By reducing execution depth by over 70%, the compiler fundamentally limits the duration that idle qubits are vulnerable to the surrounding thermal environment, providing massive passive protection against decoherence.
+   * **The Mechanism:** Quantum states suffer from environmental idle decay (relaxation T<sub>1</sub> and dephasing T<sub>1</sub>) the longer they run. By reducing execution depth by over 70%, the compiler fundamentally limits the duration that idle qubits are vulnerable to the surrounding thermal environment, providing massive passive protection against decoherence.
 
 ---
 ## Installation
