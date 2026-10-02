@@ -8,6 +8,15 @@ version = "0.1.0"
 description = "A pulse-efficient continuous gate transpilation pass for Qiskit."
 readme = "README.md"
 requires-python = ">=3.9"
+authors = [
+    { name = "Aarav Chauhan", email = "chauhan.aarav@gmail.com" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = [
     "qiskit>=2.0.0",
     "numpy",
@@ -15,3 +24,7 @@ dependencies = [
 
 [tool.setuptools]
 packages = ["qiskit_pulse_optimizer"]
+
+[project.urls]
+"Homepage" = "https://github.com/aarav-chauhan/pulse-efficient-transpiler"
+"Bug Tracker" = "https://github.com/aarav-chauhan/pulse-efficient-transpiler/issues"
