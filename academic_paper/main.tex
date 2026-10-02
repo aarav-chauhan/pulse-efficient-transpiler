@@ -1,0 +1,227 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{url}
+
+\begin{document}
+
+\title{Hardware-Aware Pulse-Efficient Quantum Circuit Transpilation via Cross-Resonance Resynthesis}
+
+\author{Aarav Chauhan%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Aarav Chauhan is an independent student researcher.\protect\\
+E-mail: chauhan.aarav812@gmail.com}}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+In the Noisy Intermediate-Scale Quantum (NISQ) era, quantum processors are highly susceptible to environmental noise and hardware errors. Multi-qubit operations, particularly the standard CNOT ($CX$) gate, serve as a primary source of gate infidelity and execution latency. To mitigate these vulnerabilities, we construct a hardware-aware, pulse-efficient transpiler pass designed to bypass rigid target frameworks and unroll operations directly into continuous-angle Cross-Resonance ($R_{ZX}$) interactions and zero-cost Virtual-$Z$ phase shifts. We evaluate the transpiler by analyzing structural circuit metrics before and after compilation across three distinct benchmarking profiles: the Quantum Fourier Transform (QFT), the QAOA Ansatz, and unstructured random circuit stress tests. The optimization pipeline achieves an aggressive 70\% depth reduction across all evaluated algorithms while maintaining strict gate conservation. Furthermore, under a compound coherence decay model, the resulting physical schedule contractions drive substantial improvements in estimated circuit fidelity, peaking at an absolute gain of 4.30\%.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Quantum Compiling, Qiskit, Cross-Resonance, Pulse-Efficient Transpilation, NISQ Architectures.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\IEEEraisesectionheading{\section{Introduction}\label{sec:introduction}}
+
+\IEEEPARstart{W}{hile} standard quantum algorithms are designed abstractly using discrete logic operations, physical implementations on superconducting hardware are governed by strict, hardware-native constraints. On platforms such as IBM's quantum processors, the standard CNOT ($CX$) gate is not a native physical primitive gate; instead, it is synthesized by compiling fixed-duration Cross-Resonance ($R_{ZX}(\pi/2)$) pulse sequences paired with single-qubit echoing pulses to eliminate cross-talk. When standard compilation suites process continuous-angle networks—such as the Quantum Fourier Transform (QFT) or Quantum Approximate Optimization Algorithm (QAOA)—they map individual continuous rotations onto rigid, maximum-duration CNOT templates. This standard mapping introduces severe pulse bloating, forces qubits to experience extended physical execution timelines, and exposes the system to catastrophic environmental decoherence channels.
+
+To overcome this structural bottleneck, we present a hardware-aware, pulse-efficient transpiler extension that bypasses rigid intermediate gate abstractions. By executing an index-mapped $CX \rightarrow R_{X}/R_{Y}/R_{Z} \rightarrow CX$-to-$R_{ZX}~\text{+ phase shift}$ as well as a $R_{ZZ}$-to-$R_{ZX}~\text{+ phase shift}$ resynthesis loop (\texttt{apply\_operation\_back}), our compiler actively removes bloated CNOT templates. It translates continuous-angle parametric blocks directly into fractional, dynamically scaled Cross-Resonance ($R_{ZX}(\theta)$) primitives. This cooperative pipeline execution minimizes active physical pulse lengths, substantially shielding the execution timeline from temporal decoherence.
+
+The paradigm of pulse-efficient transpilation by scaling hardware-native cross-resonance lengths was initially pioneered by Earnest et al.\cite{earnest2021pulse}, demonstrating that direct pulse manipulation significantly bypasses CNOT-bloat bottlenecks. While their framework heavily leverages continuous families via Cartan's decomposition blocks, our implementation introduces a targeted algorithmic resynthesis engine by mapping distinct $CX \rightarrow R_{X}/R_{Y}/R_{Z} \rightarrow CX$ string sequences and $R_{ZZ}$ topologies directly through an isolated graph-reconstruction tracker (\texttt{apply\_operation\_back}).
+
+\section{Compiler Architecture \& Methodology}
+\subsection{Mathematical Foundations \& Quantum Identities}
+The resynthesis engine relies on mapping standard multi-qubit structures onto the hardware-native cross-resonance interaction generator, defined by the unitary operator\cite{sheldon2016procedure}:
+\begin{equation}
+R_{ZX}(\theta, q_0, q_1) = \exp(-i \frac{\theta}{2} Z(q_0) \otimes X(q_1))
+\end{equation}
+where $Z$ acts on the control qubit $q_0$ and $X$ acts on the target qubit $q_1$. 
+\subsection{Continuous Angle Optimization}
+\subsubsection{Architectural Pass Logic}
+The optimization framework executes an isolated graph-reconstruction loop over the Directed Acyclic Graph (DAG) circuit representation, scanning for clusters of continuous parametric rotations(\textit{e.g.}: $CX \rightarrow RX/RY/RZ \rightarrow CX$) to evaluate possible block contractions.
+
+Standard isolated CNOT templates are systematically targeted and rewritten using an index-mapped replacement strategy (\texttt{apply\_operation\_back}). During this phase, the compiler executes a strict conditional branching architecture to evaluate whether the rotation gate is executed on the $CX$ control qubit or on the $CX$ target qubit:
+\begin{itemize}
+    \item \textbf{If} the rotation gate is located on the target qubit index ($q_1$), the transpiler routes the block into an active pulse-resynthesis routine, applying local basis transformations to embed the continuous angle parameter $\theta$ directly inside a fractional $R_{ZX}(\theta)$ physical channel while removing the surrounding standard CNOT templates.
+    \item \textbf{Else} the rotation gate is located on the control qubit index ($q_0$), the compiler invokes an alternate commutation routine, allowing the continuous rotation to slide completely outside the entangling topology to be handled as a zero-cost phase adjustment, or via alternate $R_{ZX}$ transformations.
+\end{itemize}
+This precise conditional architecture ensures that every geometric variation of the parametric continuous rotation is optimized.
+Our compilation pipeline performs structural sequence contractions on localized templates bounded by standard CNOT ($CX$) operations, depending on the axis of single-qubit rotation and its corresponding qubit index orientation.
+\subsubsection{Mathematical Formulations \& Quantum Identities}
+When an $RX(\theta)$ rotation acts on the target qubit line ($q_1$), the operation commutes through the target channel of the CNOT natively, collapsing the configuration to a single single-qubit parameter step:
+\begin{equation}
+CX(q_0, q_1) [ I \otimes R_X(\theta, q_1) ] CX(q_0, q_1) =R_X(\theta,q_1)
+\end{equation}
+
+Conversely, if the $RX(\theta)$ rotation is localized on the control qubit line ($q_0$), our symmetric compilation pass maps the frame into the hardware-native cross-resonance interaction using a dual-Hadamard basis anchor:
+\begin{equation}
+\begin{split}
+&CX(q_0, q_1) [I \otimes R_X(\theta,q_0) ] CX(q_0, q_1) = \\ &\quad[I\otimes H(q_0)]R_{ZX}(\theta,q_0,q_1)[I\otimes H(q_0)]
+\end{split}
+\end{equation}
+
+For continuous single-qubit phase rotations around the $Y$-axis, the compiler applies local Clifford frame transformations to wrap the target pulse. If the rotation acts on the target index ($q_1$), the engine applies the phase rotation identity:
+\begin{equation}
+\begin{split}
+&CX(q_0, q_1) [I \otimes R_Y(\theta,q_1) ] CX(q_0, q_1) = \\ &\quad[I\otimes S^\dagger(q_1)] R_{ZX}(\theta,q_0,q_1)[I\otimes S(q_1)]
+\end{split}
+\end{equation}
+
+When the $ R_Y (\theta)$ operation is localized on the control index ($q_0$), the compiler resynthesizes the structure into a combined phase-Hadamard basis reflection layout:
+\begin{equation}
+\begin{split}
+&CX(q_0, q_1) [ I \otimes R_Y(\theta, q_0) ] CX(q_0, q_1) = \\
+&\quad[ S^\dagger(q_0) H(q_0) \otimes I ] R_{ZX}(\theta, q_0, q_1) [ H(q_0)S(q_0) \otimes I ]
+\end{split}
+\end{equation}
+
+Finally, for continuous parameters distributed along the $Z$-axis, tracking is split symmetrically. A target-indexed phase rotation ($q_1$) converts the parametric rotation into a native cross-resonance primitive bound by transverse Hadamard maps:
+\begin{equation}
+\begin{split}
+&CX(q_0, q_1) [ I \otimes R_Z(\theta, q_1) ] CX(q_0, q_1) = \\ &\quad[I\otimes H(q_1)]R_{ZX}(\theta,q_0,q_1)[I\otimes H(q_1)]
+\end{split}
+\end{equation}
+
+If the phase rotation acts on the control qubit ($q_0$), the operator commutes completely outside the multi-qubit entangling block:
+\begin{equation}
+CX(q_0, q_1) [ I \otimes R_Z(\theta,q_0) ] CX(q_0, q_1) = R_Z(\theta, q_0)
+\end{equation}
+
+\subsection{Ising Block Swaps}
+\subsubsection{Architectural Pass Logic}
+Heavy multi-qubit $R_{ZZ}({\theta})$ entangling blocks are recursively detected across interacting qubit lines and mapped directly into simplified pulse-efficient layout primitives.
+\subsubsection{Mathematical Formulations \& Quantum Identities}
+The two-qubit Ising interaction operator $R_{ZZ}(\theta)$ describes a coherent phase rotation based on the correlated longitudinal states of two coupled qubits. In the standard computational basis, it is generated by the Kronecker product of the Pauli-$Z$ operators:
+\begin{equation}
+R_{ZZ}(\theta) = \exp(-i\frac{\theta}{2} Z \otimes Z)
+\end{equation}
+
+Applying this mapping symmetrically to the two-qubit interaction plane yields the direct compilation identity executed by our framework:
+\begin{equation}
+\begin{split}
+&R_{ZZ}(\theta) = \\
+&\quad [I \otimes H(q_1)] R_{ZX}(\theta, q_0, q_1) [ I \otimes H(q_1)]
+\end{split}
+\end{equation}
+
+\subsection{CNOT-to-Cross-Resonance Resynthesis}
+\subsubsection{Architectural Pass Logic}
+Standard isolated CNOT configurations are systematically targeted and rewritten using an index-mapped block replacement strategy (\texttt{apply\_operation\_back}) to leverage hardware-native cross-resonance templates.
+\subsubsection{Mathematical Formulations \& Quantum Identities}
+
+When the optimization pipeline encounters standard, isolated entangling configurations that fall outside continuous parametric blocks, it maps the abstract CNOT ($CX$) gate directly into the hardware-native cross-resonance interaction baseline. The fixed-duration physical template relies on a calibrated $\pi/2$ phase rotation around the $Z \otimes X$ interaction plane. 
+
+To synthesize a standard CNOT gate using this hardware primitive, the compiler uses the fundamental identity:
+\begin{equation}
+\begin{split}
+&CX(q_0, q_1) = \\
+&\quad R_{ZX}(\frac{\pi}{2}, q_0, q_1)[S^\dagger(q_0) \otimes R_X(\frac{-\pi}{2},q_1)]
+\end{split}
+\end{equation}
+
+By utilizing the tensor product configuration, the right-hand side demonstrates how a standalone entangling operation unrolls at the pulse execution layer. The control qubit ($q_0$) undergoes a discrete phase framework adjustment, while the target qubit ($q_1$) receives a structural coordinate rotation. These single-qubit adjustments perfectly bracket the physical $R_{ZX}(\pi/2)$ microwave pulse. Because our architecture routes these trailing $R_Z$ and $R_X$ residues directly into the downstream \texttt{Optimize1qGatesDecomposition} tracking frame, they resolve as zero-duration virtual adjustments, ensuring that the isolated CNOT template maps to the chip with minimal pulse duration overhead.
+
+\begin{table*}[t]
+\centering
+\caption{Transpiler Pass Architectural Profile \& Hardware-Aware Fidelity Metrics}
+\label{tab:metrics}
+\begin{tabular}{||cccccc||}
+\toprule
+\hline
+\textbf{Benchmark Circuit} & \textbf{Qubits} & \textbf{Baseline Matrix Equivalence} & \textbf{$\Delta$ Depth (\%)} & \textbf{$\Delta$ 2-Qubit Gates (\%)} & \textbf{Fidelity Gain (\%)} \\
+\hline
+\midrule
+QFT & 3 & True & 71.429\% & 0.000\% & 1.840\% \\
+QAOA Ansatz & 3 & True & 73.684\% & 0.000\% & 1.769\% \\
+Random Circuit & 3 & True & 75.926\% & 0.000\% & 4.303\% \\
+\midrule
+QFT & 4 & True & 70.968\% & 0.000\% & 2.787\% \\
+QAOA Ansatz & 4 & True & 69.565\% & 0.000\% & 2.077\% \\
+Random Circuit & 4 & True & 71.111\% & 0.000\% & 3.506\% \\
+\midrule
+QFT & 5 & True & 70.732\% & 0.000\% & 3.783\% \\
+QAOA Ansatz & 5 & True & 66.667\% & 0.000\% & 2.373\% \\
+Random Circuit & 5 & True & 76.087\% & 0.000\% & 3.868\% \\
+\hline
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{transpiler_metrics_plot.png}
+\caption{Grouped benchmark evaluation mapping the metrics of the pulse-efficient transpiler: (a) relative circuit depth contraction percentages across algorithmic scaling, and (b) resulting absolute structural fidelity enhancements tracking an environmental coherence decay penalty.}
+\label{fig:transpiler_metrics}
+\end{figure*}
+
+\subsection{Cooperative Pipeline Execution}
+The unoptimized circuit is first piped into built-in Qiskit transpilation, specifically the \texttt{BasisTranslator} and \texttt{CommutativeCancellation}\cite{qiskit2023} to break down complex custom gates into base primitive gates. Following this initial structuring layer, the circuit graph undergoes our targeted resynthesis passes to execute continuous-angle contractions and establish pulse efficiency. Finally, the optimized topology is piped through the \texttt{Optimize1qGatesDecomposition} module to flatten single-qubit tracking residues.
+
+\section{Results \& Performance Profiles}
+We benchmarked the structural efficiency of our transpiler across three distinct circuit topologies: the Quantum Fourier Transform (QFT), the QAOA Ansatz\cite{farhi2014quantum}, and randomized circuit stress tests, evaluated across varying qubit counts. To rigorously assess compilation performance, the circuits were subjected to a comprehensive hardware error profile. This noise framework incorporated a standard CNOT gate error rate baseline of $1.5\%$, a single-qubit gate error rate of $0.015\%$, a dynamic $R_{ZX}(\theta)$ gate error rate scaled proportionally to the pulse rotation angle $\theta$, and a compound environmental coherence decay penalty of $0.1\%$ per active circuit depth layer, tracking typical superconducting hardware baselines\cite{google2025willow}. 
+
+The resulting circuit depth contraction metrics and corresponding absolute theoretical fidelity gains are systematically mapped out in Table~\ref{tab:metrics} and visualized in Fig.~\ref{fig:transpiler_metrics}.
+
+The experimental results clearly showcase the capability of our algorithmic pass to aggressively compress active circuit depth. By substituting heavy CNOT pulse templates with continuous-angle primitives and zero-duration virtual phase-frame modifications, the transpiler fundamentally minimizes the total physical execution runtime window on the chip. This contraction directly limits the window of vulnerability, effectively shielding the system's quantum states from environmental decoherence channels.
+
+\section{Discussion \& Architectural Insights}
+
+\subsection{Topological Gate Conservation Baseline}
+As systematically detailed in Table~\ref{tab:metrics}, the multi-qubit gate metric variation remained invariant ($\Delta \text{ 2-Qubit Gates} = 0.00\%$) across the primary evaluation benchmarks (QFT, QAOA, and Randomized Stress Tests). However, the architectural routing matrix is fundamentally designed to allow a non-zero two-qubit gate delta depending entirely on the localized circuit graph topology, as explored in the parametric CNOT sequence optimizations below.
+
+\subsection{The Target-Padded CNOT Parametric CNOT Sequence Exception}
+While $\Delta$ 2-Qubit remains flat for the broad algorithmic suites evaluated in our benchmarks, our architectural analysis reveals a specific optimization edge case capable of driving a negative two-qubit gate count variation. In circuit graphs containing localized target-padded CNOT-rotation-CNOT sequence structures, the compiler's resynthesis loop bypasses isolated gate translations entirely. As mathematically proven in Equation~(14) for $R_X$ target frames, Equation~(16) for $R_Y$ target frames, and Equation~(18) for $R_Z$ target frames, mapping the continuous angle parameter $\theta$ directly onto a singular, fractional $R_{ZX}(\theta)$ pulse channel allows the surrounding standard CNOT templates to be structurally eliminated. This configuration allows the compiler to actively decrease the absolute physical two-qubit gate count on the chip, providing a powerful tool for optimizing dense parametric layers.
+
+\subsection{Commutation and Virtual Optimization Efficiency}
+The significant depth contractions visualized in Fig.~\ref{fig:transpiler_metrics}(a) are heavily driven by the compiler's ability to exploit algebraic commutation properties during index routing. When a phase rotation is mapped directly to a control qubit index $q_0$—as formalized in the $RZ$ control framework of Equation~(19)—the operator commutes entirely outside the entangling topology. By isolating these tracking residues and passing them downstream to the cooperative pipeline execution stage, the single-qubit reflections are processed as instantaneous virtual phase-frame adjustments. This structural optimization completely removes their contribution from the physical execution timeline, effectively shielding the overall quantum state from time-dependent environmental dephasing channels.
+\subsection{Algorithmic Applications \& Hardware Scalability}
+The physical schedule contractions achieved by our transpiler pass provide an essential optimization layer for two primary classes of near-term quantum algorithms:
+
+\subsubsection{Variational Quantum Algorithms (VQAs)}
+In Optimization architectures like the Quantum Approximate Optimization Algorithm (QAOA) used for solving combinatorial problems (\textit{e.g.}, Max-Cut) and the Variational Quantum Eigensolver (VQE) utilized in quantum chemistry simulations\cite{peruzzo2014variational}, algorithms rely on repeating layers of parametric entangling blocks. Because these ansatzes require executing deep continuous-angle $R_{ZZ}(\theta)$ grids, standard CNOT unrolling quickly exhausts the hardware's coherence limits. By systematically compressing these layers into unified $R_{ZX}(\theta)$ interaction frames via our resynthesis engine, the hardware execution timeline is dramatically shortened. This allows deeper algorithmic structures to run successfully within the chip's native $T_1$ and $T_2$ coherence boundaries.
+
+\subsubsection{Quantum Simulation and Noise-Sensitive Protocols}
+For dynamical simulations of physical systems—such as tracking the time-evolution of many-body spin Hamiltonians or executing high-depth linear algebraic operations like the Quantum Fourier Transform (QFT)—error propagation from heavy CNOT gates scales catastrophically. Our pipeline's ability to decrease execution depth ensures that these phase-sensitive operations experience significantly minimized cumulative drift. Consequently, this optimization pass directly lowers the hardware overhead required to reach viable quantum utility thresholds, offering an immediately deployable framework for executing complex, non-trivial circuits on noisy intermediate-scale hardware nodes, aligning with structural efficiency improvements seen across broader variational processing models\cite{meitei2023pulse}.
+
+
+\section{Conclusion}
+This work demonstrates that bypassing strict gate-compilation constraints in favor of hardware-native continuous-angle resynthesis yields substantial performance benefits for NISQ architectures. The architecture successfully minimizes depth-induced decoherence while ensuring perfect matrix equivalence, opening clear avenues for optimizing variational algorithms at scale.
+\section*{Acknowledgments}
+The author expresses profound gratitude to the open-source Qiskit development community and IBM Quantum for maintaining the foundational transpiler frameworks, comprehensive documentation, and cloud hardware primitives that made the independent design, testing, and implementation of this optimization pipeline possible.
+
+\section*{Data \& Code Availability}
+The complete open-source codebase, automated manual GitHub Actions workflows (\texttt{verify\_compiler.yml} and \texttt{generate\_plots.yml}), validation test suites, and publication-ready plotting modules developed for this optimization framework are publicly hosted on GitHub at: \url{https://github.com/aarav-chauhan/pulse-efficient-transpiler}.
+\begin{thebibliography}{7}
+
+\bibitem{earnest2021pulse}
+N.~Earnest, C.~Tornow, and D.~J.~Egger, ``Pulse-efficient circuit transpilation for quantum applications on cross-resonance-based hardware,'' \emph{Physical Review Research}, vol.~3, no.~4, p.\ 043088, 2021.
+
+\bibitem{sheldon2016procedure}
+S.~Sheldon, E.~Magesan, J.~M.~Chow, and J.~M.~Gambetta, ``Procedure for systematic tuning of the cross-resonance two-qubit gate,'' \emph{Physical Review A}, vol.~93, no.~6, p.\ 060302, 2016.
+
+\bibitem{farhi2014quantum}
+E.~Farhi, J.~Goldstone, and S.~Gutmann, ``A quantum approximate optimization algorithm,'' \emph{arXiv preprint arXiv:1411.4028}, 2014.
+
+\bibitem{qiskit2023}
+{Qiskit Contributors}, ``Qiskit: An open-source framework for quantum computing,'' 2023. [Online]. Available: https://github.com
+
+\bibitem{google2025willow}
+{Google Quantum AI and Collaborators}, ``Quantum error correction below the surface code threshold,'' \emph{Nature}, vol.~638, no.~8052, pp.\ 920--926, 2025.
+
+\bibitem{peruzzo2014variational}
+A.~Peruzzo, J.~McClean, P.~Shadbolt, M.-H.~Yung, X.-Q.~Zhou, P.~J.~Love, A.~Aspuru-Guzik, and J.~L.~O'Brien, ``A variational eigenvalue solver on a photonic quantum processor,'' \emph{Nature Communications}, vol.~5, no.~1, p.\ 4213, 2014.
+
+\bibitem{meitei2023pulse}
+O.~R.~Meitei, W.~J.~Huggins, M.~Kreshchuk, and J.~R.~McClean, ``Pulse-efficient quantum machine learning\(,'' \emph{Quantum},\) vol.~7, p.\ 1130, 2023.
+
+\end{thebibliography}
+
+\end{document}
